@@ -1,0 +1,3 @@
+interface:
+  display_name: "Stagecraft"
+  short_description: "Cinematic WebGL presentations in one HTML file, with an automated eval loop."
