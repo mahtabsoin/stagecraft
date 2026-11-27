@@ -1,14 +1,17 @@
 // Sound, synthesised with the browser's built-in Web Audio API. No files, no licences, no subscriptions.
-// Sound is a garnish: quiet, short, and tied to a moment the audience already sees.
+// Two layers share one mix bus (engine/score.js): the score (music and beds, driven by the deck) and
+// these effects, which scenes fire for a moment the audience already sees. Effects are a garnish.
+import { createMix } from './score.js';
 
-export function createAudio({ muted = false } = {}) {
-  let ctx = null, master = null, bed = null, enabled = !muted;
+export function createAudio({ muted = false, volume = 0.8, onStart } = {}) {
+  let ctx = null, mix = null, master = null, enabled = !muted, isMuted = false;
   const ensure = () => {
     if (!enabled) return null;
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-      ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.5;
-      const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+      ctx = new AC({ latencyHint: 'playback' }); mix = createMix(ctx, { volume });
+      master = ctx.createGain(); master.gain.value = 0.6; mix.send(master, { dry: 1, verb: 0.18 });
+      onStart && onStart(ctx, mix);
     }
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
@@ -53,19 +56,11 @@ export function createAudio({ muted = false } = {}) {
   };
 
   return {
-    get ready() { return !!ctx; },
+    get ready() { return !!ctx && ctx.state === 'running'; },
+    get ctx() { return ctx; },
+    get muted() { return isMuted; },
     unlock() { ensure(); },
     play(name, opts) { if (!ensure() || !sfx[name]) return; try { sfx[name](opts); } catch (e) { /* audio never breaks a show */ } },
-    // A low, slowly breathing pad under the whole deck. level 0..1.
-    bed(level) {
-      if (!ensure()) return;
-      if (!bed) {
-        const g = ctx.createGain(); g.gain.value = 0; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700;
-        [55, 82.4, 110.2, 164.9].forEach((fr, i) => { const o = ctx.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = fr; o.detune.value = (i - 1.5) * 6; o.connect(f); o.start(); });
-        f.connect(g); g.connect(master); bed = g;
-      }
-      bed.gain.setTargetAtTime(level * 0.08, ctx.currentTime, 0.6);
-    },
-    mute(m) { enabled = !m; if (master) master.gain.value = m ? 0 : 0.5; },
+    mute(m) { isMuted = m; if (mix) mix.out.gain.setTargetAtTime(m ? 0 : volume, ctx.currentTime, 0.15); },
   };
 }

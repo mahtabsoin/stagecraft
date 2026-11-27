@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createGfx, W, H } from './gfx.js';
 import { createText } from './text.js';
 import { createAudio } from './audio.js';
+import { createScore, cueFor, renderOffline, PROGRESSION } from './score.js';
 import { clamp, lerp, range, ease, rng } from './ease.js';
 import { common, noise, finish } from './glsl.js';
 import { makeTransitionPasses, resetDom } from '../transitions/index.js';
@@ -45,7 +46,12 @@ export function startDeck(deck) {
 
   let gfx = null, glOk = true;
   try { gfx = createGfx(canvas, { headless }); } catch (e) { glOk = false; console.warn('WebGL unavailable, showing text only', e); canvas.remove(); app.classList.add('sc-nogl'); }
-  const audio = createAudio({ muted: headless || deck.sound === false });
+  // The score: generative music and beds under the whole deck (engine/score.js). On by default, off for
+  // decks that bring their own audio track (Pagecast) unless deck.score asks for it.
+  const scoreOpts = deck.sound === false || deck.score === false || (deck.audio && !deck.score) ? null
+    : { key: 'D', seed: 1, volume: 0.9, progression: PROGRESSION, ...(deck.score || {}) };
+  let score = null;
+  const audio = createAudio({ muted: headless || deck.sound === false, volume: scoreOpts?.volume ?? 0.9, onStart(actx, mix) { if (scoreOpts) { score = createScore(actx, mix, scoreOpts); scoreJump(); } } });
   const pointer = { x: 0, y: 0, px: W / 2, py: H / 2, down: false };
 
   // ---------- scenes ----------
@@ -67,6 +73,15 @@ export function startDeck(deck) {
     const beats = (def.beats || [{ dur: 1, hold: 4 }]).map((b) => ({ dur: 1, hold: 4, notes: '', ...b }));
     return { def, ctx, inst, beats, layer, target, transition: def.transition || (i === 0 ? null : deck.transition || 'fade'), fired: new Set() };
   });
+  const cues = scenes.map((sc, i) => cueFor(sc.def, i, scoreOpts || {}));
+  const anow = () => audio.ctx.currentTime + 0.03;
+  // score events. Present mode calls these from the clicks; linear modes from the timeline.
+  function scoreScene(i, td) { if (score) score.scene(cues[i], anow(), td); }
+  function scoreBeat(i, b) { if (score && b > 0) score.beat(cues[i], b, anow()); }
+  function scoreJump(i = state.i, b = state.beat) {
+    if (!score) return; const c = cues[i];
+    score.scene(c.chords ? { ...c, chords: [c.chords[Math.min(b, c.chords.length - 1)]] } : c, anow(), 0, { jump: true });
+  }
 
   // ---------- linear schedule (auto, scroll, audio, record) ----------
   // Each scene: [start, transition, beat 0 ... beat n]. A beat's length is dur + hold, unless a cue says otherwise.
@@ -105,22 +120,22 @@ export function startDeck(deck) {
     unlockAudio(); state.dir = 1;
     if (state.trans) { finishTrans(); return; }
     const sc = scenes[state.i];
-    if (state.beat < sc.beats.length - 1) { state.beat++; state.beatStart = now(); onBeat(); return; }
+    if (state.beat < sc.beats.length - 1) { state.beat++; state.beatStart = now(); onBeat(); scoreBeat(state.i, state.beat); return; }
     if (state.i < scenes.length - 1) {
       const to = scenes[state.i + 1], td = tDur(to);
       state.trans = { from: state.i, start: now(), dur: td, name: to.transition };
-      state.i++; state.beat = 0; state.beatStart = now() + td * LEAD; onBeat(); sfxTransition(to);
+      state.i++; state.beat = 0; state.beatStart = now() + td * LEAD; onBeat(); sfxTransition(to); scoreScene(state.i, td);
     }
   }
   function prev() {
     state.dir = -1;
     if (state.trans) { state.trans = null; }
-    if (state.beat > 0) { state.beat--; state.beatStart = now() - BIG; onBeat(); return; }
-    if (state.i > 0) { state.i--; state.beat = scenes[state.i].beats.length - 1; state.beatStart = now() - BIG; onBeat(); }
+    if (state.beat > 0) { state.beat--; state.beatStart = now() - BIG; onBeat(); scoreJump(); return; }
+    if (state.i > 0) { state.i--; state.beat = scenes[state.i].beats.length - 1; state.beatStart = now() - BIG; onBeat(); scoreJump(); }
   }
   function finishTrans() { const tr = state.trans; if (!tr) return; state.trans = null; state.beatStart = Math.min(state.beatStart, now()); }
-  function goto(i, beat = 0) { state.trans = null; state.i = clamp(i, 0, scenes.length - 1) | 0; state.beat = clamp(beat, 0, scenes[state.i].beats.length - 1) | 0; state.beatStart = now(); onBeat(); }
-  function sfxTransition(to) { if (to.def.sound !== false && deck.sound !== false) audio.play('whoosh', { gain: 0.22, dur: tDur(to) * 0.9 }); }
+  function goto(i, beat = 0) { state.trans = null; state.i = clamp(i, 0, scenes.length - 1) | 0; state.beat = clamp(beat, 0, scenes[state.i].beats.length - 1) | 0; state.beatStart = now(); onBeat(); scoreJump(); }
+  function sfxTransition(to) { if (!scoreOpts && to.def.sound !== false && deck.sound !== false) audio.play('whoosh', { gain: 0.22, dur: tDur(to) * 0.9 }); }
   function onBeat() {
     const sc = scenes[state.i], b = sc.beats[state.beat];
     notes.innerHTML = `<b>${sc.def.title || sc.def.id}</b> · beat ${state.beat + 1}/${sc.beats.length}<p>${(b.notes || '').replace(/\n/g, '<br>')}</p>`;
@@ -233,7 +248,7 @@ export function startDeck(deck) {
     else if (k === 'Home') goto(0);
     else if (k === 'n' || k === 'N') { notes.hidden = !notes.hidden; }
     else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
-    else if (k === 'm' || k === 'M') { audio.mute(audio._m = !audio._m); }
+    else if (k === 'm' || k === 'M') { audio.unlock(); audio.mute(!audio.muted); }
   });
   stage.addEventListener('pointerdown', (e) => {
     const [x, y] = toDesign(e); pointer.down = true;
@@ -256,6 +271,14 @@ export function startDeck(deck) {
   const hash = location.hash.slice(1).split('/');
   if (hash[0]) { const i = scenes.findIndex((s) => s.def.id === hash[0]); if (i >= 0) goto(i, (parseInt(hash[1]) || 1) - 1); } else onBeat();
 
+  // a quiet sound toggle: browsers only allow sound after a click, and some viewers want silence
+  if (!headless && scoreOpts) {
+    const sb = document.createElement('button'); sb.className = 'sc-sound'; sb.type = 'button';
+    const paint = () => { const on = audio.ready && !audio.muted; sb.dataset.on = on ? '1' : ''; sb.setAttribute('aria-label', on ? 'Mute sound' : 'Turn sound on'); sb.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>' : '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'}</svg><span>${on ? 'Sound on' : 'Sound off'}</span>`; };
+    sb.addEventListener('pointerdown', (e) => e.stopPropagation());
+    sb.addEventListener('click', (e) => { e.stopPropagation(); if (!audio.ready) { audio.unlock(); audio.mute(false); } else audio.mute(!audio.muted); setTimeout(paint, 60); });
+    app.appendChild(sb); paint(); setInterval(paint, 1000);
+  }
   let audioEl = null;
   if (mode === 'audio' && deck.audio) {
     audioEl = new Audio(deck.audio.src); audioEl.preload = 'auto';
@@ -269,17 +292,30 @@ export function startDeck(deck) {
     if (mode === 'audio') return audioEl ? audioEl.currentTime : 0;
     return 0;
   }
+  // linear modes: turn movement along the timeline into score events
+  let lin = null;
+  function scoreFollow(F) {
+    if (!score) return; const cur = F.b || F.a;
+    if (!lin) { lin = { i: cur.i, beat: cur.beat, T: cur.T }; scoreJump(cur.i, cur.beat); return; }
+    const fwd = cur.T >= lin.T;
+    if (cur.i !== lin.i) {
+      const s = schedule[cur.i];
+      if (fwd && cur.i === lin.i + 1 && F.b) scoreScene(cur.i, Math.max(0.3, s.start + s.td - cur.T)); else scoreJump(cur.i, cur.beat);
+    } else if (cur.beat !== lin.beat) { if (fwd && cur.beat === lin.beat + 1) scoreBeat(cur.i, cur.beat); else scoreJump(cur.i, cur.beat); }
+    lin = { i: cur.i, beat: cur.beat, T: cur.T };
+  }
+  if (!headless) setInterval(() => { if (score && audio.ctx) score.fill(audio.ctx.currentTime + 0.6); }, 150);
   function loop() {
     const t = now(), dt = Math.min(0.1, t - last); last = t;
     if (mode === 'present') frame(presentFrame(t), t, dt);
-    else frame(locate(linearTime(t)), t, dt);
+    else { const F = locate(linearTime(t)); frame(F, t, dt); scoreFollow(F); }
     requestAnimationFrame(loop);
   }
 
   // ---------- headless API (eval loop and video export) ----------
   const api = {
     ready: false, mode,
-    info: () => ({ title: deck.title, total, glOk, scenes: scenes.map((sc, i) => ({ id: sc.def.id, title: sc.def.title, transition: sc.transition, transitionDur: i ? tDur(sc) : 0, beats: sc.beats.map((b) => ({ dur: b.dur, hold: b.hold, notes: b.notes })) })) }),
+    info: () => ({ title: deck.title, total, glOk, score: !!scoreOpts, scenes: scenes.map((sc, i) => ({ id: sc.def.id, title: sc.def.title, transition: sc.transition, transitionDur: i ? tDur(sc) : 0, beats: sc.beats.map((b) => ({ dur: b.dur, hold: b.hold, notes: b.notes })) })) }),
     // Draw one exact frame: scene i, beat b, t seconds into that beat. With p (0..1), draw the transition into scene i.
     go(i, b = 0, bt = 0, p = null) {
       const sch = schedule[i]; const tGlobal = (sch?.starts[b] ?? 0) + bt;
@@ -289,6 +325,34 @@ export function startDeck(deck) {
     },
     // Draw the linear timeline at time T (video export).
     at(T) { state.playing = false; frame(locate(T), T, 1 / 30); gfx && gfx.r.getContext().finish(); return true; },
+    // Render the score for [from, to] offline, exactly as the auto timeline would play it.
+    async soundtrack(from = 0, to = total, sampleRate = 44100) {
+      if (!scoreOpts) return null;
+      const ev = [];
+      schedule.forEach((s, i) => {
+        if (s.end <= from || s.start >= to) return;
+        const st = s.start - from;
+        ev.push({ type: 'scene', t: Math.max(0, st), td: st >= 0 ? s.td : 0, cue: st >= 0 ? cues[i] : { ...cues[i], bloom: false } });
+        s.starts.forEach((bt, b) => { if (b > 0 && bt >= from && bt < to) ev.push({ type: 'beat', t: bt - from, i: b, cue: cues[i] }); });
+      });
+      ev.sort((a, b) => a.t - b.t);
+      const buf = await renderOffline(ev, { seconds: to - from, sampleRate, key: scoreOpts.key, seed: scoreOpts.seed, volume: scoreOpts.volume });
+      const L = buf.getChannelData(0), R = buf.getChannelData(1), n = buf.length, pcm = new Int16Array(n * 2);
+      let peak = 0, sum = 0; const perSec = []; let acc = 0, cnt = 0;
+      for (let k = 0; k < n; k++) {
+        const l = L[k], r = R[k]; pcm[2 * k] = Math.max(-1, Math.min(1, l)) * 32767; pcm[2 * k + 1] = Math.max(-1, Math.min(1, r)) * 32767;
+        const a = Math.max(Math.abs(l), Math.abs(r)); if (a > peak) peak = a; const e = (l * l + r * r) / 2; sum += e; acc += e; cnt++;
+        if (cnt === sampleRate) { perSec.push(acc / cnt); acc = 0; cnt = 0; }
+      }
+      api._pcm = pcm; const db = (x) => +(10 * Math.log10(x + 1e-12)).toFixed(1);
+      let quiet = 0, run = 0; const music = perSec.slice(0, Math.floor(to - from));
+      music.forEach((e) => { run = db(e) < -48 ? run + 1 : 0; quiet = Math.max(quiet, run); });
+      return { sampleRate, frames: n, seconds: n / sampleRate, peakDb: +(20 * Math.log10(peak + 1e-12)).toFixed(2), rmsDb: db(sum / n), quietestSecDb: Math.min(...music.map(db)), longestSilence: quiet, chunks: Math.ceil(pcm.byteLength / 3e6) };
+    },
+    soundtrackChunk(k) {
+      const bytes = new Uint8Array(api._pcm.buffer, k * 3e6, Math.min(3e6, api._pcm.byteLength - k * 3e6));
+      let s = ''; for (let j = 0; j < bytes.length; j += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(j, j + 0x8000)); return btoa(s);
+    },
     stats() { return glOk ? { calls: gfx.r.info.render.calls, triangles: gfx.r.info.render.triangles, textures: gfx.r.info.memory.textures, geometries: gfx.r.info.memory.geometries } : null; },
     inspect() { return inspect(); },
     resize(w, h) { fit(); },

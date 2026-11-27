@@ -1,6 +1,6 @@
 ---
 name: stagecraft
-description: Builds cinematic, story-driven presentations as one self-contained HTML file, with live WebGL worlds, kinetic type, choreographed transitions, synthesised sound, speaker notes and an automated visual eval loop. Use for a pitch or investor deck, a keynote or talk, a portfolio or website showcase that plays on its own, a product launch, a case study or data story, or a Pagecast (a podcast episode turned into a moving magazine piece synced to its audio). Also exports any deck to MP4 for social video. Triggers include "make a deck that feels like a film", "cinematic presentation", "animated pitch", "interactive slides", "turn this podcast into a Pagecast", "a showcase for my site", "WebGL deck", "/stagecraft". Not for ordinary office slides that people will edit by hand (use a slides tool), static one-page documents, or decks that must be PowerPoint files.
+description: Builds cinematic, story-driven presentations as one self-contained HTML file, with live WebGL worlds, kinetic type, choreographed transitions, a generative music score paced to the motion, speaker notes and an automated visual eval loop. Use for a pitch or investor deck, a keynote or talk, a portfolio or website showcase that plays on its own, a product launch, a case study or data story, or a Pagecast (a podcast episode turned into a moving magazine piece synced to its audio). Also exports any deck to MP4 for social video. Triggers include "make a deck that feels like a film", "cinematic presentation", "animated pitch", "interactive slides", "turn this podcast into a Pagecast", "a showcase for my site", "WebGL deck", "/stagecraft". Not for ordinary office slides that people will edit by hand (use a slides tool), static one-page documents, or decks that must be PowerPoint files.
 ---
 
 # Stagecraft
@@ -17,6 +17,7 @@ The craft is in four layers, in this order: **story, copy, design, motion.** Cod
 | `references/copy.md` | on-screen words, speaker notes, voice, banned phrases, no invented facts | before writing any words |
 | `references/taste.md` | the design rules and the generic-AI tells to avoid | before styling |
 | `references/motion.md` | timing, easing, choreography | before animating |
+| `references/music.md` | the generative score: chords, beds, pacing | when scoring |
 | `references/recipes.md` | the scene recipes, transitions, custom scenes, performance | when choosing scenes |
 | `references/engine.md` | the API: deck, scene, ctx, s, text, drivers, headless API | when writing code |
 | `references/evals.md` | what the eval measures and the visual rubric | every build |
@@ -32,7 +33,7 @@ The craft is in four layers, in this order: **story, copy, design, motion.** Cod
 Ask, or infer from context, and state your reading: who is in the room (or on the page), what they should believe or do afterwards, how it is driven (a speaker clicking, a site playing it, a reader scrolling, an audio track), how long, and where it ships. Get the real facts: numbers with sources, quotes verbatim, product screenshots. If a fact is missing, write `[NUMBER: source needed]` and say so. Never invent one.
 
 ### 2. Story and beat sheet (no code yet)
-Pick the arc from `story.md`. Write the one sentence the deck exists to say. Write the beat sheet: scene, beat, on-screen words, what the audience sees, speaker note. One idea per beat. Show the beat sheet to the person before building if they are present; it is the cheapest place to change course.
+Pick the arc from `story.md`. Write the one sentence the deck exists to say. Write the beat sheet: scene, beat, on-screen words, what the audience sees, what the room should feel (the music cue), speaker note. One idea per beat. Show the beat sheet to the person before building if they are present; it is the cheapest place to change course.
 
 ### 3. Set up the project
 ```bash
@@ -46,7 +47,7 @@ Chrome or Chromium must be installed for the eval and recording (set `CHROME_PAT
 Edit `src/theme.js`: paper, ink, night, one accent (plus `accentInk`, a darker accent that passes contrast on paper), fonts. Start from the default unless the brand demands otherwise; derive from the brand's real colours, never a generic gradient. Follow `taste.md`.
 
 ### 5. Build the scenes
-Rewrite `src/main.js` from the beat sheet using recipes (`recipes.md`). Use the showcase deck already in it as a worked example, then replace it entirely. Write a custom scene only when no recipe fits. Put product screens and images in `src/img/` and import them; the build inlines them.
+Rewrite `src/main.js` from the beat sheet using recipes (`recipes.md`). Use the showcase deck already in it as a worked example, then replace it entirely. Write a custom scene only when no recipe fits. Put product screens and images in `src/img/` and import them; the build inlines them. Score each scene with a `score` cue from `music.md`: usually just chords, since recipes set the beds.
 
 ### 6. Eval loop (do not skip)
 ```bash
@@ -57,7 +58,7 @@ Fix every error. Then open `eval/contact.png` and `eval/squint.png` with your im
 ### 7. Deliver
 - **Claude:** publish `dist/index.html` as an artifact (an HTML page, published from the file) so it opens with a link. Present mode by default; tell the person the keys: arrows or click to advance, N for notes, F for fullscreen.
 - **Website:** host `index.html` and embed it with `?mode=auto` (plays and loops) or `?mode=scroll` (scroll-driven). An iframe works.
-- **Video:** `npm run record` or `node tools/record.mjs dist/index.html --out deck.mp4 --fps 30 [--audio track.mp3]`. Rendering is CPU-bound, about 2 to 5 frames a second; draft at `--fps 12`.
+- **Video:** `npm run record` or `node tools/record.mjs dist/index.html --out deck.mp4 --fps 30`. The score is rendered into the video, in sync; `--audio track.mp3` uses your own track, `--silent` none. Rendering is CPU-bound, about 2 to 5 frames a second; draft at `--fps 12`.
 - **Live talk:** run it from the file in Chrome, fullscreen, on the actual laptop beforehand.
 
 Finish with: what was built, the eval result (score, errors, warnings left and why), how to open and drive it, and one real next step.

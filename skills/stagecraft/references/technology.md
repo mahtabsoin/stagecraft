@@ -48,9 +48,15 @@ A slide tool stores pages. A game engine runs a loop: read input, update the wor
 
 Text is ordinary web text on a layer above the canvas, not pixels in the GPU image. That keeps it crisp at any size, selectable, readable by screen readers, and, crucially, measurable. The eval script asks the browser for every text box's size, position and colour and checks them against the pixels behind.
 
-## Sound without a subscription
+## Music without a subscription
 
-The whooshes, ticks and thuds are synthesised live with the **Web Audio API**, built into every browser: noise run through filters and envelopes, the same way a hardware synth works. No sound files, no licences. For a Pagecast, the podcast's own audio file is embedded and becomes the clock.
+The soundtrack is synthesised live with the **Web Audio API**, built into every browser, the same way a hardware synthesiser works: oscillators, filters, envelopes and a reverb. No sound files, no licences.
+
+- **The bed:** each scene holds a chord (detuned saw waves through a slowly breathing filter, spread across the stereo field, in a long dark reverb), a sub under it, and textures generated from noise that match the picture: water lapping, wind, open air, a still night, a quiet room.
+- **The pacing:** a riser through every transition, a low swell and a glass arpeggio when the next scene lands, a chord change on the beats that matter. That is why the sound seems to move with the picture.
+- **The life:** sparse bell-like notes picked by chance from the current chord, echoing in a delay.
+
+Everything is scheduled on the audio clock from the same events as the picture, so the video export can render the soundtrack offline, frame-exact. For a Pagecast, the podcast's own audio file is embedded and becomes the clock.
 
 ## The bundler: esbuild
 

@@ -7,6 +7,7 @@ import { paper } from './_bg.js';
 export function editorialScene({ id, title, kicker, headline, dek, body = [], pull, pullWho, folio, notes = [], beats, ...rest }) {
   return {
     id, title: title || headline, ...rest,
+    scoreDefaults: { amb: { room: 0.5 }, pad: 0.38, bright: 0.32, sparkle: 0.06, accent: false },
     beats: beats || [{ dur: 1.6, hold: 4, notes: notes[0] || '' }, { dur: 1.6, hold: 8, notes: notes[1] || '' }, ...(pull ? [{ dur: 1.4, hold: 8, notes: notes[2] || '' }] : [])],
     hud: { color: 'rgba(18,19,21,.45)' },
     create(ctx) {

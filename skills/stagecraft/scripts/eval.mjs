@@ -119,6 +119,18 @@ function checkFrame(where, ins, stats, beat) {
 async function settle() { await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); }
 function pad(n) { return String(n + 1).padStart(2, '0'); }
 
+// ---------- sound: render the score offline and listen with numbers ----------
+let sound = null;
+if (info.score && !quick) {
+  sound = await page.evaluate(() => window.__stagecraft.soundtrack()).catch((e) => ({ error: String(e) }));
+  if (sound?.error) add('error', 'sound', 'score failed', sound.error.slice(0, 200), 'The score threw while rendering. Check engine/score.js and the scene cues.');
+  else if (sound) {
+    if (sound.peakDb > -1) add('error', 'sound', 'clipping', `Peak ${sound.peakDb} dBFS.`, 'Lower deck.score.volume or the pad and bed levels.');
+    if (sound.rmsDb > -14) add('warn', 'sound', 'too loud', `Average ${sound.rmsDb} dBFS.`, 'A score sits under the story. Aim for about -24 to -18 dBFS.');
+    if (sound.rmsDb < -34) add('warn', 'sound', 'too quiet', `Average ${sound.rmsDb} dBFS.`, 'Raise deck.score.volume, or pad levels in the cues.');
+    if (sound.longestSilence > 3) add('warn', 'sound', 'dead air', `${sound.longestSilence}s of near silence.`, 'Give that scene a bed (amb) or pad so the room never drops out.');
+  }
+}
 consoleErrors.forEach((e) => add('error', 'console', 'console error', e.slice(0, 300), 'Fix the error before judging anything else.'));
 
 // ---------- contact sheet and squint test ----------
@@ -137,10 +149,11 @@ await browser.close();
 // ---------- report ----------
 const errors = findings.filter((f) => f.level === 'error'), warns = findings.filter((f) => f.level === 'warn');
 const score = Math.max(0, 100 - errors.length * 15 - warns.length * 4);
-const report = { file, title: info.title, scenes: info.scenes.length, beats: shots.length, durationSeconds: +info.total.toFixed(1), score, pass: errors.length === 0, errors: errors.length, warnings: warns.length, findings, frames: shots.map(({ where, path, ins, stats }) => ({ where, path, words: ins.words, lumaStd: ins.lumaStd, texts: ins.texts, stats })) };
+const report = { file, title: info.title, scenes: info.scenes.length, beats: shots.length, durationSeconds: +info.total.toFixed(1), score, pass: errors.length === 0, errors: errors.length, warnings: warns.length, sound, findings, frames: shots.map(({ where, path, ins, stats }) => ({ where, path, words: ins.words, lumaStd: ins.lumaStd, texts: ins.texts, stats })) };
 writeFileSync(join(outDir, 'report.json'), JSON.stringify(report, null, 2));
 const md = [`# Stagecraft eval: ${info.title}`, '',
   `**${report.pass ? 'PASS' : 'FAIL'}** · score ${score}/100 · ${errors.length} errors · ${warns.length} warnings · ${info.scenes.length} scenes · ${shots.length} beats · ${report.durationSeconds}s in auto mode`, '',
+  ...(sound && !sound.error ? [`Sound: peak ${sound.peakDb} dBFS · average ${sound.rmsDb} dBFS · quietest second ${sound.quietestSecDb} dBFS · longest silence ${sound.longestSilence}s`, ''] : []),
   '## Measured findings', '',
   findings.length ? '| Level | Where | Check | What | Fix |\n|---|---|---|---|---|\n' + findings.map((f) => `| ${f.level} | ${f.where} | ${f.check} | ${f.detail.replace(/\|/g, '/')} | ${f.fix} |`).join('\n') : 'None.', '',
   '## Now look', '',

@@ -8,6 +8,7 @@ export function statScene({ id, title, value, from = 0, decimals = 0, prefix = '
   const n = after ? 2 : 1;
   return {
     id, title: title || label, ...rest,
+    scoreDefaults: { amb: tone === 'paper' ? { room: 0.35 } : { night: 0.35 }, pad: 0.45, bright: 0.4, pulse: 0.3, sparkle: 0.08 },
     beats: beats || Array.from({ length: n }, (_, i) => ({ dur: i ? 1.2 : 2.2, hold: 4, notes: notes[i] || '' })),
     hud: { color: tone === 'paper' ? 'rgba(18,19,21,.5)' : 'rgba(255,255,255,.5)' },
     create(ctx) {

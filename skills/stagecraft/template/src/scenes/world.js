@@ -4,10 +4,12 @@
 // style: 'dusk' (lit landscape, low sun), 'contour' (ink contour lines on paper, like a survey drawing),
 //        'night' (dark ground, glowing contours).
 // lines: one headline per beat. cams: optional camera per beat { height, pitch, speed }.
+// water: height of a river and lakes in the valleys (dusk and night), or false. Default -1 for dusk.
 
-export function worldScene({ id, title, style = 'dusk', lines = [], captions = [], notes = [], cams = [], beats, seed = 0, ...rest }) {
+export function worldScene({ id, title, style = 'dusk', lines = [], captions = [], notes = [], cams = [], beats, seed = 0, water, ...rest }) {
   return {
     id, title: title || lines[0]?.split('\n')[0], ...rest,
+    scoreDefaults: style === 'contour' ? { amb: { room: 0.35, wind: 0.3 }, pad: 0.45, bright: 0.5, sparkle: 0.4 } : style === 'night' ? { amb: { night: 0.6, wind: 0.4 }, pad: 0.55, bright: 0.35, sparkle: 0.2 } : { amb: { wind: 0.7, air: 0.6, water: 0.25 }, pad: 0.65, bright: 0.62, sparkle: 0.25 },
     beats: beats || lines.map((_, i) => ({ dur: 2.2, hold: 5, notes: notes[i] || '' })),
     hud: { color: style === 'contour' ? 'rgba(18,19,21,.5)' : 'rgba(255,255,255,.55)' },
     create(ctx) {
@@ -78,6 +80,40 @@ export function worldScene({ id, title, style = 'dusk', lines = [], captions = [
             o=vec4(c,1.); }`,
       }));
       sky.frustumCulled = false; scene.add(sky);
+      // Water: a flat plane at one height. Where the valleys dip below it, a river appears. It reflects
+      // the sky, catches the sun as glitter, and ripples with animated noise. Contour style skips it.
+      const level = water ?? (style === 'dusk' ? -1 : false);
+      if (level !== false && style !== 'contour') {
+        uni.uLevel = { value: level };
+        const wgeo = new THREE.PlaneGeometry(1100, 1100, 1, 1); wgeo.rotateX(-Math.PI / 2); wgeo.translate(0, level, -480);
+        const sea = new THREE.Mesh(wgeo, new THREE.ShaderMaterial({
+          glslVersion: THREE.GLSL3, uniforms: uni,
+          vertexShader: 'out vec3 vW; void main(){ vW=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
+          fragmentShader: 'precision highp float;\n' + glsl.common + terrainFn + /* glsl */ `
+            uniform float uT,uStyle,uLevel; uniform vec3 uSun; in vec3 vW; out vec4 o;
+            vec3 skyC(vec3 d){ float h=max(d.y,0.); vec3 hz=uStyle>1.5?vec3(.05,.07,.11):vec3(.96,.62,.40); vec3 top=uStyle>1.5?vec3(.01,.015,.03):vec3(.10,.16,.32); return mix(hz,top,pow(h,.45)); }
+            void main(){
+              vec3 V=cameraPosition-vW; float dist=length(V); V/=dist;
+              vec2 q=vec2(vW.x,vW.z-uFly);
+              float depth=uLevel-height(vW.xz);
+              if(depth<0.) discard;
+              // ripples: two layers of noise drifting against each other, flattening with distance
+              float e=.3, a=mix(.8,.12,smoothstep(40.,500.,dist));
+              vec2 r1=q*.15+vec2(uT*.16,uT*.06), r2=q*.37-vec2(uT*.11,uT*.2);
+              float hx=snoise(r1+vec2(e,0.))-snoise(r1-vec2(e,0.))+.5*(snoise(r2+vec2(e,0.))-snoise(r2-vec2(e,0.)));
+              float hz=snoise(r1+vec2(0.,e))-snoise(r1-vec2(0.,e))+.5*(snoise(r2+vec2(0.,e))-snoise(r2-vec2(0.,e)));
+              vec3 N=normalize(vec3(-hx*a*.18,1.,-hz*a*.18));
+              vec3 R=reflect(-V,N); R.y=abs(R.y);
+              float fr=.04+.96*pow(1.-max(dot(N,V),0.),5.);
+              vec3 deep=uStyle>1.5?vec3(.005,.01,.02):vec3(.03,.06,.08);
+              vec3 c=mix(deep,skyC(R)*1.05,clamp(fr*1.25,0.,1.));
+              float m=max(dot(R,uSun),0.); c+=vec3(1.,.78,.5)*(pow(m,600.)*5.+pow(m,60.)*.25)*(uStyle>1.5?.1:1.);
+              c=mix(c*1.15+.04,c,smoothstep(0.,.9,depth)); // a soft lighter line at the shore
+              float fog=1.-exp(-dist*.0033); c=mix(c,skyC(normalize(vec3(-V.x,.04,-V.z)))*vec3(1.,.9,.85),fog);
+              o=vec4(c,1.); }`,
+        }));
+        sea.frustumCulled = false; scene.add(sea);
+      }
 
       const ink = style === 'contour' ? theme.ink : theme.paper;
       const heads = lines.map((l) => ctx.text(l, { x: 132, y: 210, size: 104, color: ink }));

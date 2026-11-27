@@ -2,13 +2,13 @@
 
 A skill that teaches your coding agent to build presentations that feel like short films, and to check its own work before you see it.
 
-You give it a story (a pitch, a talk, a portfolio piece, a podcast episode). It writes the beat sheet, builds a live WebGL world behind kinetic type, choreographs the transitions, adds synthesised sound and speaker notes, then renders every frame in a headless browser and fixes what it finds. The result is one HTML file that opens anywhere, offline. It can also export to MP4.
+You give it a story (a pitch, a talk, a portfolio piece, a podcast episode). It writes the beat sheet, builds a live WebGL world behind kinetic type, choreographs the transitions, scores it with generative music that moves with the picture, writes speaker notes, then renders every frame in a headless browser and fixes what it finds. The result is one HTML file that opens anywhere, offline. It can also export to MP4.
 
-![Zoom transition from the split scene into a procedural landscape](docs/images/demo.gif)
+[![Zoom transition from the split scene into a procedural landscape with a river. Click for the clip with sound.](docs/images/demo.gif)](docs/demo.mp4)
 
 Works with Claude Code, Codex, Cursor, Gemini CLI, Muse, Hermes Agent, OpenClaw, and any agent that can run Node. It follows the [Agent Skills](https://agentskills.io) format.
 
-**See it:** download [`examples/showcase/index.html`](examples/showcase/index.html) and open it in Chrome. Arrow keys or click to advance, N for speaker notes, F for fullscreen. Add `?mode=auto` to the URL to let it play itself.
+**See it:** download [`examples/showcase/index.html`](examples/showcase/index.html) and open it in Chrome. Arrow keys or click to advance, N for speaker notes, F for fullscreen. Add `?mode=auto` to the URL to let it play itself, and click **Sound** (top right) to hear the score. Or watch [a 30-second clip with sound](docs/demo.mp4).
 
 ## Why this exists
 
@@ -56,7 +56,7 @@ This skill supplies all four.
 
 **Why "a small game engine":** a slide tool stores pages; a game engine runs a loop. Stagecraft runs a loop, treats every scene as a pure function of time (so any moment can be jumped to, screenshotted or recorded exactly), renders each scene off-screen and blends them with transition shaders, and lets the same timeline be driven by clicks, a clock, scroll position or an audio track.
 
-**Sound** is synthesised live with the browser's Web Audio API, like a hardware synth. No sound files, no licences, no subscriptions.
+**Music** is synthesised live with the browser's Web Audio API, the way a hardware synthesiser works. Each scene holds a chord in a long, dark reverb, over textures that match the picture: water lapping under the river, wind and open air over the mountains, the hush of a room behind the editorial pages. A riser is drawn up through every transition, the next scene lands with a low swell and a glass arpeggio, and chords change on the beats that matter. That is why the sound seems to move with the motion. No sound files, no licences, no subscriptions.
 
 **The bundler** (esbuild) stitches the many source files into one script; the build inlines that script and the fonts into a single HTML file. No server, no internet needed on the day.
 
@@ -78,6 +78,7 @@ build ──► render every beat headless ──► measure ──► look at t
 - beat timing, transition length, how many transition styles
 - GPU cost (draw calls, triangles)
 - banned marketing words and em dashes
+- the soundtrack, rendered offline: no clipping, sitting under the story, no dead air
 
 It writes a report with a fix for each problem, a contact sheet of every frame, and a blurred "squint" sheet for judging hierarchy. The agent then critiques the sheets against a ten-point visual rubric (one idea per frame, rhythm, colour discipline, no generic tells, every number sourced) and goes again. A deck ships only with zero errors.
 
@@ -88,13 +89,14 @@ It writes a report with a fix for each problem, a contact sheet of every frame, 
 | Part | What it does |
 |---|---|
 | `SKILL.md` | The workflow: understand the job, story and beat sheet, theme, scenes, eval loop, deliver |
-| `references/` | story arcs, copy rules, design taste, motion timing, scene recipes, engine API, eval rubric, Pagecast method, technology explainer |
+| `references/` | story arcs, copy rules, design taste, motion timing, music and sound, scene recipes, engine API, eval rubric, Pagecast method, technology explainer |
 | `template/` | the engine plus a working 9-scene showcase deck to copy |
 | 9 scene recipes | title, split (draggable before and after), procedural world, particle swarm, stat, chart, quote, editorial spread, product demo |
 | 7 transitions | ink, fade, dissolve, zoom, iris, slats, push |
 | 4 drivers | present (clicks), auto (clock), scroll, audio (a track is the clock) |
+| Generative score | chords per scene and beat, beds (water, wind, air, night, room), risers, blooms, glass notes; rendered into exported video in sync |
 | `scripts/eval.mjs` | the automated visual eval |
-| `scripts/record.mjs` | frame-exact MP4 export, with `--audio` for a sound track |
+| `scripts/record.mjs` | frame-exact MP4 export with the score rendered in, or `--audio` for your own track |
 
 Accessibility is built in: text is real HTML (screen readers, selection, crisp at any size), `prefers-reduced-motion` turns transitions into fades, and there is a fallback when WebGL is unavailable.
 

@@ -10,6 +10,7 @@ export function quoteScene({ id, title, quote, who, role, tone = 'paper', said, 
   const speak = said || Math.max(2.2, words.length * 0.28);
   return {
     id, title: title || who, ...rest,
+    scoreDefaults: { chord: 'sus', amb: tone === 'paper' ? { room: 0.4 } : { night: 0.4, air: 0.2 }, pad: 0.5, bright: 0.34, sparkle: 0.12, accent: false },
     beats: beats || [{ dur: speak + 0.8, hold: 3, notes: notes || '', at }],
     hud: { color: tone === 'paper' ? 'rgba(18,19,21,.5)' : 'rgba(255,255,255,.5)' },
     create(ctx) {

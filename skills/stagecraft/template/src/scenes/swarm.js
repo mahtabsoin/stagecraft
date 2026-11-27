@@ -7,6 +7,7 @@
 export function swarmScene({ id, title, forms = ['cloud', { text: 'ORDER' }], lines = [], notes = [], count = 36000, tone = 'night', beats, ...rest }) {
   return {
     id, title: title || lines[0] || 'Swarm', ...rest,
+    scoreDefaults: { amb: { air: 0.4, night: 0.25 }, pad: 0.6, bright: 0.58, sparkle: 0.6 },
     beats: beats || forms.map((_, i) => ({ dur: 2.4, hold: 4, notes: notes[i] || '' })),
     hud: { color: tone === 'night' ? 'rgba(255,255,255,.5)' : 'rgba(18,19,21,.5)' },
     create(ctx) {

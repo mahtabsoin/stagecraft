@@ -8,13 +8,15 @@ Recipes are factories in `template/src/scenes/`. Each returns a scene definition
 |---|---|---|---|
 | `titleScene` | opener, chapter card, last word | `lines[]` (one per beat), `kicker`, `sub`, `tone: night\|paper`, `size`, `align` | Two lines of display type, max. The field behind breathes, it does not perform |
 | `splitScene` | the shift: old way vs new way | `left`, `right`, `lines[]`, `at[]` (divider position per beat) | Audience can drag the divider. Rigid grid on the left, living field on the right |
-| `worldScene` | place, scale, the promised land | `style: dusk\|contour\|night`, `lines[]`, `captions[]`, `cams[]` `{height, pitch, speed}`, `seed` | The heaviest scene. Keep text on the left third, away from the sun |
+| `worldScene` | place, scale, the promised land | `style: dusk\|contour\|night`, `lines[]`, `captions[]`, `cams[]` `{height, pitch, speed}`, `seed`, `water` (river height, or false) | The heaviest scene. Keep text on the left third, away from the sun |
 | `swarmScene` | chaos becomes order | `forms[]`: `cloud\|sphere\|grid\|ring\|{text}`, `lines[]`, `count` | One form per beat. A word as the final form is the payoff. Max one swarm per deck |
 | `statScene` | one number that changes the room | `value`, `from`, `prefix`, `suffix`, `decimals`, `label`, `after`, `source` | Real, sourced numbers only. No source, no stat |
 | `chartScene` | a trend or comparison | `data [[label, v]]`, `highlight`, `unit`, `decimals`, `headline`, `source` | Five bars or fewer. The one that matters in accent; the rest in stone |
 | `quoteScene` | a voice; the Pagecast heart | `quote`, `who`, `role`, `chapter`, `at`, `said`, `tone` | Verbatim. Lit word by word at about 0.28 s per word, or `said` seconds |
 | `editorialScene` | something to read | `kicker`, `headline`, `dek`, `body[]`, `pull`, `pullWho`, `folio` | Drop cap, 32 px body, long hold. The reading beat gets 8 s or more |
 | `productScene` | the demo moment | `screen` (image) or `html`, `lines[]`, `cursor[]` `{x, y, click, box}`, `tone` | Real product screens. Cursor coordinates are in a 1440x900 window |
+
+Every recipe also sets a default music cue (beds, pad level, brightness) that suits it; pass `score: { ... }` to change it (references/music.md).
 
 All recipes accept `id`, `title`, `notes` (string or one per beat), `beats` (to override timing), `transition`, `transitionOrigin`, `transitionDur`, and any other scene field.
 

@@ -10,6 +10,7 @@ export function productScene({ id, title, screen, html, lines = [], cursor = [],
   const n = Math.max(lines.length, cursor.length, 1);
   return {
     id, title: title || lines[0], ...rest,
+    scoreDefaults: { amb: { room: 0.3 }, pad: 0.45, bright: 0.45, pulse: 0.22, sparkle: 0.15 },
     beats: beats || Array.from({ length: n }, (_, i) => ({ dur: 1.8, hold: 4.5, notes: notes[i] || '' })),
     hud: { color: tone === 'night' ? 'rgba(255,255,255,.5)' : 'rgba(18,19,21,.5)' },
     create(ctx) {

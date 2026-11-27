@@ -6,6 +6,7 @@ export function splitScene({ id, title, left = 'Before', right = 'After', lines 
   const n = Math.max(lines.length, at.length, 1);
   return {
     id, title: title || `${left} / ${right}`, ...rest,
+    scoreDefaults: { amb: { night: 0.3 }, pad: 0.5, bright: 0.42, pulse: 0.45, sparkle: 0.12 },
     beats: beats || Array.from({ length: n }, (_, i) => ({ dur: 2.2, hold: 5, notes: notes[i] || '' })),
     hud: { color: 'rgba(255,255,255,.5)' },
     create(ctx) {

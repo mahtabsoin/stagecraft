@@ -7,6 +7,7 @@ import { paper, night } from './_bg.js';
 export function chartScene({ id, title, headline, data = [], highlight = -1, unit = '', decimals = 0, source, tone = 'paper', notes = [], beats, ...rest }) {
   return {
     id, title: title || headline, ...rest,
+    scoreDefaults: { amb: { room: 0.35 }, pad: 0.45, bright: 0.42, pulse: 0.35, sparkle: 0.08 },
     beats: beats || [{ dur: 2.6, hold: 5, notes: notes[0] || '' }, ...(highlight >= 0 ? [{ dur: 1.4, hold: 4, notes: notes[1] || '' }] : [])],
     hud: { color: tone === 'paper' ? 'rgba(18,19,21,.5)' : 'rgba(255,255,255,.5)' },
     create(ctx) {

@@ -8,6 +8,7 @@ import { night, paper } from './_bg.js';
 export function titleScene({ id, title, kicker, lines = [], sub, notes = [], tone = 'night', glow, align = 'left', size = 140, beats, ...rest }) {
   return {
     id, title: title || lines[0]?.split('\n')[0], ...rest,
+    scoreDefaults: tone === 'paper' ? { amb: { room: 0.45, air: 0.3 }, pad: 0.55, bright: 0.5, sparkle: 0.2 } : { amb: { night: 0.5, air: 0.35 }, pad: 0.6, bright: 0.38, sparkle: 0.22 },
     beats: beats || lines.map((_, i) => ({ dur: 1.6, hold: 4, notes: notes[i] || '' })),
     hud: { color: tone === 'night' ? 'rgba(255,255,255,.5)' : 'rgba(18,19,21,.5)' },
     create(ctx) {

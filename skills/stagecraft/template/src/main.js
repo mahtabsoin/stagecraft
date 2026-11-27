@@ -22,44 +22,46 @@ const deck = {
   title: 'Stagecraft',
   theme,
   transition: 'ink', // the signature move; scenes below override it on purpose, not by default
+  score: { key: 'D' }, // generative soundtrack. Each scene sets its chords and beds below (references/music.md)
   scenes: [
     titleScene({
-      id: 'open', kicker: 'Stagecraft', tone: 'night',
+      id: 'open', kicker: 'Stagecraft', tone: 'night', score: { chords: ['vi', 'IV'] },
       lines: ['Most slides\nare documents.', 'This one is\na place.'],
       notes: ['Most decks are pages of text you read out loud. Pause here.', 'Click. This is a world you walk through, built in code, running live on the graphics card.'],
     }),
     splitScene({
-      id: 'shift', left: 'A slide', right: 'A stage', at: [0.5, 0.22], transition: 'ink',
+      id: 'shift', left: 'A slide', right: 'A stage', at: [0.5, 0.22], transition: 'ink', score: { chords: ['vi', 'bVII'], pulse: 0.5 },
       lines: ['A slide shows a page.', 'A stage runs a world.'],
       notes: ['On the left, every cell does the same thing at the same time. That is a template.', 'Drag the line. On the right, every point moves on its own. Nothing here is a picture.'],
     }),
     worldScene({
       id: 'noise', style: 'dusk', transition: 'zoom', transitionOrigin: [0.5, 0.42],
+      score: { chords: ['I', 'Imaj9'], amb: { water: 0.7, wind: 0.45, air: 0.6 }, sparkle: 0.3 },
       lines: ['Every hill here\nis a formula.', 'Smooth noise,\nstacked five times.'],
       captions: ['height = fbm(x, z)', 'No 3D models. No photos.'],
       cams: [{ height: 30, pitch: -0.14, speed: 7 }, { height: 52, pitch: -0.3, speed: 4 }],
       notes: ['These mountains are not a model. A noise function says how high the ground is at every point.', 'Fractal noise: big gentle shapes, then smaller ones on top, five times. That is why it reads as terrain.'],
     }),
     worldScene({
-      id: 'survey', style: 'contour', transition: 'ink', seed: 1.7,
+      id: 'survey', style: 'contour', transition: 'ink', seed: 1.7, score: { chord: 'iii' },
       lines: ['Same formula.\nDrawn as a survey.'], captions: ['A line every 2.5 units of height'],
       cams: [{ height: 70, pitch: -0.55, speed: 3 }],
       notes: ['Same landscape maths, a different shader: draw a line wherever the height crosses a round number.'],
     }),
     swarmScene({
-      id: 'swarm', tone: 'night', transition: 'zoom',
+      id: 'swarm', tone: 'night', transition: 'zoom', score: { chords: ['bVI', 'bVII', 'I'], sparkle: 0.7 },
       forms: ['cloud', 'sphere', { text: 'ONE FILE' }],
       lines: ['36,000 points.', 'One draw call.', 'Fonts, 3D library and sound, inlined.'],
       notes: ['Every dot is computed on the graphics card each frame.', 'They are drawn in one call, which is why it stays smooth.', 'And all of it ships as one HTML file. No internet needed on the day.'],
     }),
     productScene({
-      id: 'evals', tone: 'night', html: evalScreen, transition: 'iris', transitionOrigin: [0.7, 0.5],
+      id: 'evals', tone: 'night', html: evalScreen, transition: 'iris', transitionOrigin: [0.7, 0.5], score: { chords: ['ii', 'V'], pulse: 0.4 },
       lines: ['It checks\nits own work.', 'Then it says\nwhat to fix.'],
       cursor: [{ x: 1110, y: 170 }, { x: 600, y: 790, click: true, box: [40, 760, 1360, 64] }],
       notes: ['Every beat is screenshotted in a headless browser and measured: errors, blank frames, text size, contrast.', 'Measured problems come back as instructions, with the frame they came from.'],
     }),
     editorialScene({
-      id: 'pagecast', transition: 'slats',
+      id: 'pagecast', transition: 'slats', score: { chords: ['IV', 'IV', 'Imaj9'] },
       kicker: 'Pagecast', headline: 'A podcast,\nset in type.', dek: 'An hour of conversation, edited down to the few minutes that matter.',
       body: [
         'Give it a transcript with timestamps. It finds the question the episode is really answering, then the moments that answer it.',
@@ -75,7 +77,7 @@ const deck = {
       notes: 'This is how a pull quote lands in a Pagecast. Each word arrives as it would be spoken.',
     }),
     titleScene({
-      id: 'close', kicker: 'Open source · MIT', tone: 'paper', transition: 'ink',
+      id: 'close', kicker: 'Open source · MIT', tone: 'paper', transition: 'ink', score: { chords: ['IV', 'I'], boom: 1 },
       lines: ['Built to be\nbuilt with.', 'Ask your agent\nfor a stage.'],
       sub: 'github.com/mahtabsoin/stagecraft',
       notes: ['It is a skill: instructions, an engine and an eval loop that any coding agent can use.', 'Give it the story. It builds the stage, checks it, and fixes what it finds.'],

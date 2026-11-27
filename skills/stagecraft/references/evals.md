@@ -34,6 +34,7 @@ build ──► eval.mjs ──► read report.md ──► look at contact.png 
 | beat timing | dur 0.4 to 4.5 s, hold 2 s or more | under 0.4 s reads as a glitch; over 4.5 s the audience waits |
 | transitions | 2.2 s or less, at most 4 kinds | punctuation, not a show |
 | copy | banned words, em and en dashes | the tells of generated copy (see copy.md) |
+| sound | peak under -1 dBFS; average -34 to -14 dBFS; no silence over 3 s | the score is rendered offline and measured: no clipping, under the story, no dead air |
 
 Score = 100 minus 15 per error minus 4 per warning. The score is a guide; zero errors is the gate.
 

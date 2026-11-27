@@ -17,6 +17,8 @@ export function injectStyle(theme) {
   .sc-notes b{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:${theme.accent}} .sc-notes p{margin:.5em 0 0}
   .sc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .sc-play{position:fixed;right:20px;top:20px;z-index:11;font:600 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(10,10,12,.6);color:#fff;cursor:pointer}
+  .sc-sound{position:fixed;right:18px;top:18px;z-index:11;display:flex;align-items:center;gap:8px;font:500 12px var(--mono);letter-spacing:.06em;padding:8px 13px 8px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(10,10,12,.45);color:rgba(255,255,255,.8);cursor:pointer;opacity:.55;transition:opacity .3s,background .3s;backdrop-filter:blur(6px)}
+  .sc-sound:hover,.sc-sound:focus-visible,.sc-sound:not([data-on]){opacity:1}.sc-sound:focus-visible{outline:2px solid #fff;outline-offset:2px}
   @media (prefers-reduced-motion: reduce){ .sc-text>span>span{transition:none!important} }`;
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
 }

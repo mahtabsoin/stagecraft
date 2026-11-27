@@ -11,6 +11,7 @@ startDeck({
   transition: 'ink',          // default between scenes; a scene can override
   mode: 'present',            // present | auto | scroll | audio. URL ?mode= wins
   audio: { src: track },      // optional. Presence switches the default mode to audio
+  score: { key: 'D' },        // generative soundtrack (references/music.md). false for none
   sound: true,                // false silences all synthesised sound
   scenes: [ /* scene defs, in order */ ],
 });
@@ -39,6 +40,7 @@ Linear modes (auto, scroll, audio) lay every scene out on one timeline: `[transi
   samples: 4,                     // MSAA for its render target
   hud: { color: 'rgba(255,255,255,.5)' },   // or false
   sound: true,
+  score: { chords: ['vi', 'IV'], amb: { night: 0.5 } },   // this scene's music cue (references/music.md)
   create(ctx) {
     // build once: shaders, meshes, text handles
     return {
@@ -64,7 +66,7 @@ Linear modes (auto, scroll, audio) lay every scene out on one timeline: `[transi
 | `background(frag, uniforms)` | a full-screen shader; returns `{ u, render(to) }` |
 | `glsl` | `common`, `noise` (simplex, fbm, warp), `finish` snippets to prepend |
 | `ease, clamp, lerp, range, rng` | timing helpers |
-| `sfx(name, opts)` | whoosh, tick, shimmer, thud, type. Plays only while the deck is playing |
+| `sfx(name, opts)` | whoosh, tick, shimmer, thud, type. Plays only while the deck is playing. Goes through the score's reverb |
 | `audio`, `pointer`, `calm`, `index`, `deck`, `layer` | lower level |
 
 `gfx.pass(frag, uniforms)` makes a full-screen shader pass; `gfx.target({ samples, scale, depth, float })` an off-screen image; `gfx.draw(scene, camera, target)` draws a three.js scene.
@@ -100,7 +102,7 @@ h.hide(p); h.set('new text'); h.at(x, y); h.el; h.remove();
 
 ## Keys
 
-Right, Space, PageDown, Enter: next. Left, PageUp, Backspace: back. Home: start. N: speaker notes. F: fullscreen. M: mute. Click or swipe also advance.
+Right, Space, PageDown, Enter: next. Left, PageUp, Backspace: back. Home: start. N: speaker notes. F: fullscreen. M: sound on or off. Click or swipe also advance. A small Sound button sits top right; browsers only allow sound after a click.
 
 ## URL parameters
 
@@ -108,7 +110,7 @@ Right, Space, PageDown, Enter: next. Left, PageUp, Backspace: back. Home: start.
 
 ## Headless API (`window.__stagecraft`)
 
-`ready`, `info()` (scenes, beats, durations, transitions), `go(i, beat, beatTime, p)` (freeze a precise moment), `at(T)` (freeze a timeline time), `stats()` (draw calls, triangles), `inspect()` (text boxes, sizes, words, measured contrast, luma). The eval and record scripts use only this.
+`ready`, `info()` (scenes, beats, durations, transitions), `go(i, beat, beatTime, p)` (freeze a precise moment), `at(T)` (freeze a timeline time), `stats()` (draw calls, triangles), `soundtrack(from, to)` (renders the score offline, returns levels) and `soundtrackChunk(k)` (its PCM, base64), `inspect()` (text boxes, sizes, words, measured contrast, luma). The eval and record scripts use only this.
 
 ## Fallbacks
 
