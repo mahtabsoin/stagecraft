@@ -1,7 +1,7 @@
 import { paper } from './_bg.js';
 
 // Editorial: a magazine spread. Kicker, headline, standfirst, body with a drop cap, and a pull quote.
-// For Pagecast chapters and for any beat the audience should read rather than watch. Hold it longer.
+// For podcast chapters and for any beat the audience should read rather than watch. Hold it longer.
 //   editorialScene({ id: 'ch1', kicker: 'Chapter one', headline: 'The nine-month problem', dek: '...', body: ['para', 'para'], pull: '...', pullWho: '...' })
 
 export function editorialScene({ id, title, kicker, headline, dek, body = [], pull, pullWho, folio, notes = [], beats, ...rest }) {

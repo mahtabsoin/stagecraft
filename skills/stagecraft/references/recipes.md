@@ -12,7 +12,7 @@ Recipes are factories in `template/src/scenes/`. Each returns a scene definition
 | `swarmScene` | chaos becomes order | `forms[]`: `cloud\|sphere\|grid\|ring\|{text}`, `lines[]`, `count` | One form per beat. A word as the final form is the payoff. Max one swarm per deck |
 | `statScene` | one number that changes the room | `value`, `from`, `prefix`, `suffix`, `decimals`, `label`, `after`, `source` | Real, sourced numbers only. No source, no stat |
 | `chartScene` | a trend or comparison | `data [[label, v]]`, `highlight`, `unit`, `decimals`, `headline`, `source` | Five bars or fewer. The one that matters in accent; the rest in stone |
-| `quoteScene` | a voice; the Pagecast heart | `quote`, `who`, `role`, `chapter`, `at`, `said`, `tone` | Verbatim. Lit word by word at about 0.28 s per word, or `said` seconds |
+| `quoteScene` | a voice; the heart of a podcast piece | `quote`, `who`, `role`, `chapter`, `at`, `said`, `tone` | Verbatim. Lit word by word at about 0.28 s per word, or `said` seconds |
 | `editorialScene` | something to read | `kicker`, `headline`, `dek`, `body[]`, `pull`, `pullWho`, `folio` | Drop cap, 32 px body, long hold. The reading beat gets 8 s or more |
 | `productScene` | the demo moment | `screen` (image) or `html`, `lines[]`, `cursor[]` `{x, y, click, box}`, `tone` | Real product screens. Cursor coordinates are in a 1440x900 window |
 
@@ -24,7 +24,7 @@ All recipes accept `id`, `title`, `notes` (string or one per beat), `beats` (to 
 
 - **Pitch:** title (stakes) → split (shift) → stat or chart (pain) → world (promised land) → product (magic gifts) → stat or quote (proof) → title (ask).
 - **Showcase:** title → swarm or world (wow, early) → product → editorial (how) → title (contact).
-- **Pagecast:** title (episode) → quote, editorial, stat, alternating → quote (the line that answers the spine) → title.
+- **Podcast:** title (episode) → quote, editorial, stat, alternating → quote (the line that answers the spine) → title.
 - **Case study / data story:** title → chart → stat → editorial → quote (customer) → title.
 
 ## Transitions

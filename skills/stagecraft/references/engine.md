@@ -23,8 +23,8 @@ startDeck({
 |---|---|---|
 | `present` | speaker's clicks; each beat plays then waits | live pitch, talk |
 | `auto` | wall clock, loops | website hero, kiosk, video export |
-| `scroll` | reader's scroll position across the total length | Pagecast read silently, case study |
-| `audio` | `audio.currentTime` of `deck.audio.src` | Pagecast with sound |
+| `scroll` | reader's scroll position across the total length | podcast read silently, case study |
+| `audio` | `audio.currentTime` of `deck.audio.src` | podcast with sound |
 
 Linear modes (auto, scroll, audio) lay every scene out on one timeline: `[transition][beat 0: dur + hold][beat 1] ...`. A beat with `at: 83.2` starts no earlier than 83.2 s into the timeline: use this to lock beats to timestamps in an audio track.
 

@@ -75,7 +75,7 @@ Good moves: `vi → IV` (problem, then lift), `bVI → bVII → I` (the climb ho
 - One emotional move per scene. Do not change chords on every beat.
 - Transitions carry the riser; do not stack extra whooshes on them.
 - Respect the room: the sound toggle starts off until someone clicks (browsers require it), M mutes, and `score: false` turns it off.
-- A Pagecast brings its own audio, so the score is off when `deck.audio` is set, unless `score` asks for it (keep it very low under speech: `volume: 0.25`, `pad: 0.3`, no sparkle).
+- A podcast piece brings its own audio, so the score is off when `deck.audio` is set, unless `score` asks for it (keep it very low under speech: `volume: 0.25`, `pad: 0.3`, no sparkle).
 - Scene effects (`ctx.sfx`: tick, thud, shimmer, type) still work and go through the same reverb. Keep them rare.
 
 ## Video

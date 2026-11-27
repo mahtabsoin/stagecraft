@@ -1,6 +1,6 @@
 ---
 name: stagecraft
-description: Builds cinematic, story-driven presentations as one self-contained HTML file, with live WebGL worlds, kinetic type, choreographed transitions, a generative music score paced to the motion, speaker notes and an automated visual eval loop. Use for a pitch or investor deck, a keynote or talk, a portfolio or website showcase that plays on its own, a product launch, a case study or data story, or a Pagecast (a podcast episode turned into a moving magazine piece synced to its audio). Also exports any deck to MP4 for social video. Triggers include "make a deck that feels like a film", "cinematic presentation", "animated pitch", "interactive slides", "turn this podcast into a Pagecast", "a showcase for my site", "WebGL deck", "/stagecraft". Not for ordinary office slides that people will edit by hand (use a slides tool), static one-page documents, or decks that must be PowerPoint files.
+description: Builds cinematic, story-driven presentations as one self-contained HTML file, with live WebGL worlds, kinetic type, choreographed transitions, a generative music score paced to the motion, speaker notes and an automated visual eval loop. Use for a pitch or investor deck, a keynote or talk, a portfolio or website showcase that plays on its own, a product launch, a case study or data story, or a podcast episode turned into a moving magazine piece synced to its audio. Also exports any deck to MP4 for social video. Triggers include "make a deck that feels like a film", "cinematic presentation", "animated pitch", "interactive slides", "turn this podcast into something people watch", "a showcase for my site", "WebGL deck", "/stagecraft". Not for ordinary office slides that people will edit by hand (use a slides tool), static one-page documents, or decks that must be PowerPoint files.
 ---
 
 # Stagecraft
@@ -13,7 +13,7 @@ The craft is in four layers, in this order: **story, copy, design, motion.** Cod
 
 | Path | What it is | Read when |
 |---|---|---|
-| `references/story.md` | arcs (pitch, talk, showcase, Pagecast, case study, data story), beat sheets | always, first |
+| `references/story.md` | arcs (pitch, talk, showcase, podcast, case study, data story), beat sheets | always, first |
 | `references/copy.md` | on-screen words, speaker notes, voice, banned phrases, no invented facts | before writing any words |
 | `references/taste.md` | the design rules and the generic-AI tells to avoid | before styling |
 | `references/motion.md` | timing, easing, choreography | before animating |
@@ -21,7 +21,7 @@ The craft is in four layers, in this order: **story, copy, design, motion.** Cod
 | `references/recipes.md` | the scene recipes, transitions, custom scenes, performance | when choosing scenes |
 | `references/engine.md` | the API: deck, scene, ctx, s, text, drivers, headless API | when writing code |
 | `references/evals.md` | what the eval measures and the visual rubric | every build |
-| `references/pagecast.md` | podcast to visual piece, audio sync | Pagecast jobs |
+| `references/podcast.md` | podcast episode to visual piece, audio sync | podcast jobs |
 | `references/technology.md` | plain-language explainer of how it works | when someone asks "how" |
 | `template/` | the engine and a working 9-scene showcase deck | copy it to start |
 | `scripts/eval.mjs` | headless render, measure, report, contact sheets | every build |

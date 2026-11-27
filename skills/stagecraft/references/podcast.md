@@ -1,10 +1,10 @@
-# Pagecast: a podcast, set as a moving magazine
+# Podcast mode: an episode, set as a moving magazine
 
-A Pagecast turns an episode into a visual piece you can watch with the audio or read in silence. It is an edit, not a transcript: six to ten moments from an hour.
+Podcast mode turns an episode into a visual piece you can watch with the audio or read in silence. It is an edit, not a transcript: six to ten moments from an hour.
 
 ## Inputs
 
-- A transcript with timestamps (any format: SRT, VTT, or lines like `[12:34] Speaker: text`). If there are no timestamps, ask for them or build a scroll-only Pagecast.
+- A transcript with timestamps (any format: SRT, VTT, or lines like `[12:34] Speaker: text`). If there are no timestamps, ask for them or build a scroll-only piece.
 - Optional: the audio file (mp3 or m4a). With it, the deck runs in audio mode and the audio is the clock.
 - Speaker names and roles, spelled as the guests spell them.
 
@@ -28,7 +28,7 @@ startDeck({
   theme, transition: 'ink',
   audio: { src: track },
   scenes: [
-    titleScene({ id: 'ep', kicker: 'Pagecast · Episode 12', tone: 'paper', lines: ['Why does it take\nso long to ramp?'] }),
+    titleScene({ id: 'ep', kicker: 'Episode 12', tone: 'paper', lines: ['Why does it take\nso long to ramp?'] }),
     quoteScene({ id: 'q1', quote: '...verbatim...', who: 'Guest', role: 'Title, Company', at: 754.2, said: 4.1 }),
     editorialScene({ id: 'ch1', kicker: 'Chapter one', headline: '...', body: ['...'], beats: [{ dur: 1.6, hold: 10, at: 802 }] }),
   ],

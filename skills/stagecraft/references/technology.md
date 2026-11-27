@@ -56,7 +56,7 @@ The soundtrack is synthesised live with the **Web Audio API**, built into every 
 - **The pacing:** a riser through every transition, a low swell and a glass arpeggio when the next scene lands, a chord change on the beats that matter. That is why the sound seems to move with the picture.
 - **The life:** sparse bell-like notes picked by chance from the current chord, echoing in a delay.
 
-Everything is scheduled on the audio clock from the same events as the picture, so the video export can render the soundtrack offline, frame-exact. For a Pagecast, the podcast's own audio file is embedded and becomes the clock.
+Everything is scheduled on the audio clock from the same events as the picture, so the video export can render the soundtrack offline, frame-exact. For a podcast piece, the episode's own audio file is embedded and becomes the clock.
 
 ## The bundler: esbuild
 

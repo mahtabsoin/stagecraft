@@ -1,6 +1,6 @@
 import { paper, night } from './_bg.js';
 
-// Quote: a pull quote set large in the serif, lit word by word as it is said. The heart of a Pagecast.
+// Quote: a pull quote set large in the serif, lit word by word as it is said. The heart of a podcast piece.
 // Quotes are verbatim and attributed. Cut with an ellipsis, never reword.
 //   quoteScene({ id: 'q1', quote: 'We stopped training people and started rehearsing them.', who: 'Guest Name', role: 'VP Sales, Company', at: 754.2, said: 4.1 })
 // at: seconds into the episode where the quote starts (audio mode). said: how long it takes to say.

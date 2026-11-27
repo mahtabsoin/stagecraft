@@ -27,8 +27,8 @@ Alternate **what is** and **what could be**, beat by beat, building the gap. Ope
 5. The action: link, contact, try it.
 Keep it under 90 seconds in auto mode. Every beat must make sense with no narrator, so lines can be a little longer than in a presented deck.
 
-### Pagecast: an edit, not a transcript
-See `pagecast.md`. Spine question, 6 to 10 moments, each staged as one beat.
+### Podcast: an edit, not a transcript
+See `podcast.md`. Spine question, 6 to 10 moments, each staged as one beat.
 
 ### Case study: before, the work, after
 `split` is made for this. Then the numbers that changed.

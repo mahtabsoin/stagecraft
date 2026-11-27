@@ -47,7 +47,7 @@ export function startDeck(deck) {
   let gfx = null, glOk = true;
   try { gfx = createGfx(canvas, { headless }); } catch (e) { glOk = false; console.warn('WebGL unavailable, showing text only', e); canvas.remove(); app.classList.add('sc-nogl'); }
   // The score: generative music and beds under the whole deck (engine/score.js). On by default, off for
-  // decks that bring their own audio track (Pagecast) unless deck.score asks for it.
+  // decks that bring their own audio track (a podcast piece) unless deck.score asks for it.
   const scoreOpts = deck.sound === false || deck.score === false || (deck.audio && !deck.score) ? null
     : { key: 'D', seed: 1, volume: 0.9, progression: PROGRESSION, ...(deck.score || {}) };
   let score = null;

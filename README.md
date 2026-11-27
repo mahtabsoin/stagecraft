@@ -30,11 +30,13 @@ This skill supplies all four.
 | Pitch or investor deck | You click through it live | A story arc built for a decision, speaker notes, a demo moment with a real product screen |
 | Talk or keynote | You click | Chapter cards, quotes, numbers that count up as you say them |
 | Portfolio or website showcase | Plays on its own (`?mode=auto`) or follows scroll (`?mode=scroll`) | A hero piece that works as an embed, no server needed |
-| Pagecast | Synced to the episode's audio, or read by scrolling | A podcast turned into a moving magazine: pull quotes lit word by word as they are spoken |
+| Podcast episode | Synced to the episode's audio, or read by scrolling | A podcast turned into a moving magazine: pull quotes lit word by word as they are spoken |
 | Case study, data story, launch | Click, auto or scroll | Charts that build, sourced stats, a customer quote |
 | Social video | Exported to MP4 | The same deck as a LinkedIn, X or YouTube clip, with an optional sound track |
 
-**Say things like:** "make a deck that feels like a film", "cinematic pitch for my investor meeting", "turn this episode into a Pagecast", "a showcase for my site", or `/stagecraft`.
+**Say things like:** "make a deck that feels like a film", "cinematic pitch for my investor meeting", "turn this podcast episode into something people watch", "a showcase for my site", or `/stagecraft`.
+
+I'm using it for Master Ed pitch decks, the showcase on my site, and Pagecast, my own project for turning podcasts into visual pieces (repo coming soon).
 
 **Not for:** office slides other people will edit by hand, static one-page documents, or decks that must be PowerPoint files.
 
@@ -89,7 +91,7 @@ It writes a report with a fix for each problem, a contact sheet of every frame, 
 | Part | What it does |
 |---|---|
 | `SKILL.md` | The workflow: understand the job, story and beat sheet, theme, scenes, eval loop, deliver |
-| `references/` | story arcs, copy rules, design taste, motion timing, music and sound, scene recipes, engine API, eval rubric, Pagecast method, technology explainer |
+| `references/` | story arcs, copy rules, design taste, motion timing, music and sound, scene recipes, engine API, eval rubric, podcast method, technology explainer |
 | `template/` | the engine plus a working 9-scene showcase deck to copy |
 | 9 scene recipes | title, split (draggable before and after), procedural world, particle swarm, stat, chart, quote, editorial spread, product demo |
 | 7 transitions | ink, fade, dissolve, zoom, iris, slats, push |

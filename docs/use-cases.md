@@ -18,12 +18,12 @@ Stagecraft started from three concrete jobs. Working through them showed they ar
 - **Constraints:** autoplay or scroll drives it. Text has to carry the whole story, so beats get a little more copy than a presented deck. It must degrade well: reduced-motion setting, no WebGL, small screens.
 - **Failure mode:** a five-minute film nobody finishes. Keep it under 90 seconds, or let scroll put the reader in charge.
 
-### 3. A podcast turned into a visual piece (Pagecast)
+### 3. A podcast turned into a visual piece
 - **Who watches:** someone who would never listen to 60 minutes of audio but will spend three minutes with the best of it.
 - **What has to happen:** find the spine of the episode (the one question it answers), pick the few moments that carry it, and stage each one: a pull quote, a number, a world.
 - **What the format adds:** the audio can drive the timeline. Quotes land as the guest says them, and words light up in sync.
 - **Constraints:** quotes must be verbatim and attributed. The audio is the clock, so beats are cued to timestamps rather than clicks. It needs a silent reading mode too (scroll), because most people browse with the sound off.
-- **Failure mode:** a transcript with effects. Pagecast is an edit, not a transcription: 6 to 10 moments from an hour.
+- **Failure mode:** a transcript with effects. It is an edit, not a transcription: 6 to 10 moments from an hour.
 
 ## What they share
 All three are a **linear story told in beats**, rendered live. Each beat is one idea, revealed by motion, then held. They differ only in **what drives time**:
@@ -32,8 +32,8 @@ All three are a **linear story told in beats**, rendered live. Each beat is one 
 |---|---|---|
 | Present | the speaker's clicks | pitches, talks, workshops |
 | Auto | a clock (each beat's duration plus hold) | website showcase, kiosk, video export |
-| Scroll | the reader's scroll position | website embeds, Pagecast reading mode |
-| Audio | an audio track's playback time | Pagecast, narrated explainers |
+| Scroll | the reader's scroll position | website embeds, podcast reading mode |
+| Audio | an audio track's playback time | podcast pieces, narrated explainers |
 
 So the engine has one timeline model and four drivers. A deck written once can be presented live on Monday, embedded on a website on Tuesday, and exported as a video for LinkedIn on Wednesday. That last point matters: a deck that only opens in a browser can still become an MP4, because the renderer is deterministic. Frame N always looks the same, so it can be captured frame by frame.
 

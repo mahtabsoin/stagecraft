@@ -61,20 +61,20 @@ const deck = {
       notes: ['Every beat is screenshotted in a headless browser and measured: errors, blank frames, text size, contrast.', 'Measured problems come back as instructions, with the frame they came from.'],
     }),
     editorialScene({
-      id: 'pagecast', transition: 'slats', score: { chords: ['IV', 'IV', 'Imaj9'] },
-      kicker: 'Pagecast', headline: 'A podcast,\nset in type.', dek: 'An hour of conversation, edited down to the few minutes that matter.',
+      id: 'podcast', transition: 'slats', score: { chords: ['IV', 'IV', 'Imaj9'] },
+      kicker: 'Podcast mode', headline: 'A podcast,\nset in type.', dek: 'An hour of conversation, edited down to the few minutes that matter.',
       body: [
         'Give it a transcript with timestamps. It finds the question the episode is really answering, then the moments that answer it.',
         'Each moment becomes a beat: a pull quote lit word by word as it is said, a number that counts up, a chapter set like a magazine spread.',
         'Play it with the audio and the audio becomes the clock. Read it in silence and the scroll does the same job.',
       ],
-      pull: 'An edit, not a transcript.', pullWho: 'Pagecast rule one', folio: 'Stagecraft · audio mode',
+      pull: 'An edit, not a transcript.', pullWho: 'Podcast rule one', folio: 'Stagecraft · audio mode',
       notes: ['The same engine, driven by an audio track instead of clicks.', 'Hold this one. People are reading.', 'Six to ten moments from an hour. Never more.'],
     }),
     quoteScene({
       id: 'quote', tone: 'night', transition: 'iris', transitionOrigin: [0.12, 0.25],
       chapter: 'Taste rules', quote: 'A transition is punctuation. Pick one signature move and use it sparingly.', who: 'Stagecraft', role: 'Taste rule four',
-      notes: 'This is how a pull quote lands in a Pagecast. Each word arrives as it would be spoken.',
+      notes: 'This is how a pull quote lands in a podcast piece. Each word arrives as it would be spoken.',
     }),
     titleScene({
       id: 'close', kicker: 'Open source · MIT', tone: 'paper', transition: 'ink', score: { chords: ['IV', 'I'], boom: 1 },
