@@ -4,3 +4,4 @@ eval/
 *.mp4
 .DS_Store
 skills/stagecraft/template/tools/
+!docs/demo.mp4
